@@ -19,6 +19,7 @@
 - **GitHub API 연동**: `https://api.github.com/users/thdus-cmyk/repos` 호출 및 로딩/성공/에러(403 레이트 리밋 포함)/빈 상태 UI 구현
 
 ## 스크린샷
+프로필 사진은 임시로 넣은 것입니다.
 
 ### 데스크톱 화면
 | 라이트 모드 (상단 · Hero & About) | 라이트 모드 (중단 · Skills & Projects) |
