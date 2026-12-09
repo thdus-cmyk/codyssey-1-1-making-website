@@ -3,7 +3,7 @@
 순수 HTML, CSS, JavaScript만으로 구현한 반응형 포트폴리오 웹사이트입니다. 사용자 이벤트에 따른 상태 변경과 DOM 렌더링 흐름, `localStorage` 상태 유지, GitHub API 비동기 연동 및 상태별 UI 처리를 학습하기 위해 제작했습니다.
 
 ## 배포 URL
-- GitHub Pages: https://thdus-cmyk.github.io/
+- GitHub Pages: https://thdus-cmyk.github.io/codyssey-1-1-making-website/
 
 ## 사용 기술
 - **HTML5**: `<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<footer>` 시맨틱 마크업, `<label for>` 연결, 이미지 `alt` 속성
