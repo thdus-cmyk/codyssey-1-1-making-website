@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>포트폴리오</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <header id="top">
+    <nav aria-label="주요 내비게이션">
+      <a href="#hero">Portfolio</a>
+      <button type="button" id="menu-toggle" aria-label="메뉴 열기">메뉴</button>
+      <button type="button" id="theme-toggle" aria-label="다크 모드 전환">다크 모드</button>
+      <ul id="nav-menu">
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section id="hero">
+      <h1>안녕하세요, 웹을 만들어가는 개발자입니다.</h1>
+      <p>이벤트와 상태 변화로 움직이는 반응형 웹을 구현합니다.</p>
+      <a href="#projects">프로젝트 보기</a>
+      <a href="#contact">문의하기</a>
+    </section>
+
+    <section id="about">
+      <h2>About</h2>
+      <img src="images/profile.jpg" alt="포트폴리오 작성자 프로필 사진" />
+      <p>기초부터 차근차근 웹 구조와 인터랙션을 설계하고 구현하고 있습니다.</p>
+    </section>
+
+    <section id="skills">
+      <h2>Skills</h2>
+      <ul>
+        <li>HTML5 / 시맨틱 마크업</li>
+        <li>CSS3 / Flexbox / Grid / 반응형</li>
+        <li>JavaScript (ES6+) / DOM / Fetch API</li>
+        <li>Git / GitHub</li>
+      </ul>
+    </section>
+
+    <section id="projects">
+      <h2>Projects</h2>
+      <div id="project-status" role="status" aria-live="polite"></div>
+      <div id="project-list"></div>
+    </section>
+
+    <section id="contact">
+      <h2>Contact</h2>
+      <form id="contact-form" novalidate>
+        <div>
+          <label for="name">이름</label>
+          <input type="text" id="name" name="name" />
+          <p id="name-error" role="alert"></p>
+        </div>
+
+        <div>
+          <label for="email">이메일</label>
+          <input type="email" id="email" name="email" />
+          <p id="email-error" role="alert"></p>
+        </div>
+
+        <div>
+          <label for="message">메시지</label>
+          <textarea id="message" name="message" rows="4"></textarea>
+          <p id="message-error" role="alert"></p>
+        </div>
+
+        <button type="submit">보내기</button>
+        <p id="form-success" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Portfolio. All rights reserved.</p>
+    <ul>
+      <li><a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+    </ul>
+    <button type="button" id="scroll-top" aria-label="맨 위로 이동">TOP</button>
+  </footer>
+</body>
+</html>
