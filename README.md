@@ -81,14 +81,65 @@ codyssey-1-1-making-website/
 
 ---
 
-## 과제 목표
+## 과제 목표 및 설명
 
-- HTML에서 시맨틱 태그를 왜 사용하는지 또한 본인이 어떤 기준으로 구조를 설계했는지 설명할 수 있다.
-- CSS에서 Flexbox와 Grid의 차이, 그리고 언제 각각을 선택해야 하는지 설명할 수 있다.
-- `querySelector`로 DOM을 선택하고, `addEventListener`로 이벤트를 연결하는 흐름을 설명할 수 있다.
-- 화살표 함수, 구조분해 할당, 배열 메서드(`map`/`filter`)가 왜 필요하고 어떻게 사용하는지 설명할 수 있다.
-- `fetch`와 `async`/`await`로 비동기 데이터를 가져오고, 로딩/성공/실패 상태를 UI로 어떻게 표현했는지 설명할 수 있다.
-- "하나의 기능"을 만들기 위해 이벤트 → 상태 변경 → DOM 업데이트가 어떻게 연결되는지 설명할 수 있다. (React의 상태-렌더링 흐름의 기초)
+<details>
+<summary><strong>1. HTML에서 시맨틱 태그를 왜 사용하는지 또한 본인이 어떤 기준으로 구조를 설계했는지 설명할 수 있다.</strong></summary>
+
+`<div>`만 반복하면 구역의 역할을 알기 어렵기 때문에 검색 엔진, 브라우저, 스크린 리더가 문서 구조를 명확히 파악하도록 시맨틱 태그를 사용했습니다.
+- `<header>`와 `<nav>`로 상단 로고·탐색 메뉴·테마 버튼을 묶고 `aria-label`을 지정했습니다.
+- `<main>` 아래에 `#hero`, `#about`, `#skills`, `#projects`, `#contact`를 `<section>`으로 나누고, 개별 저장소 카드는 `<article>`로 구성했습니다.
+- `<footer>`로 하단 링크와 저작권을 분리하고, 폼 입력란에는 `<label for>`와 `role="alert"`를 연결했습니다.
+
+</details>
+
+<details>
+<summary><strong>2. CSS에서 Flexbox와 Grid의 차이, 그리고 언제 각각을 선택해야 하는지 설명할 수 있다.</strong></summary>
+
+Flexbox는 가로 또는 세로 한 축(1차원)의 정렬과 간격 배분에 적합하고, Grid는 행과 열(2차원) 격자 형태로 요소를 배치할 때 유리합니다.
+- 내비게이션 줄 정렬, 버튼 배치, 카드 내부 상·하단 간격 조절처럼 한 방향 흐름에는 **Flexbox**를 사용했습니다.
+- Skills 카드와 Projects 카드처럼 화면 너비에 맞춰 여러 열로 자동 채워야 하는 목록에는 `repeat(auto-fit, minmax(..., 1fr))` **Grid**를 선택했습니다.
+
+</details>
+
+<details>
+<summary><strong>3. querySelector로 DOM을 선택하고, addEventListener로 이벤트를 연결하는 흐름을 설명할 수 있다.</strong></summary>
+
+스크립트 상단에서 `querySelector`와 `querySelectorAll`로 제어할 요소를 먼저 찾고, 각 요소에 `addEventListener`로 동작을 연결했습니다.
+- `click` 이벤트로 다크 모드 토글, 햄버거 메뉴, 앵커 이동, `TOP` 버튼 동작을 연결했습니다.
+- `scroll` 이벤트로 헤더 스타일과 `TOP` 버튼 노출을 제어했고, `input`·`submit` 이벤트로 폼 입력값을 검사했습니다.
+- `IntersectionObserver`로 섹션이 화면에 `20%`(`threshold: 0.2`) 이상 보일 때 `.is-visible` 클래스를 붙였습니다.
+
+</details>
+
+<details>
+<summary><strong>4. 화살표 함수, 구조분해 할당, 배열 메서드(map / filter)가 왜 필요하고 어떻게 사용하는지 설명할 수 있다.</strong></summary>
+
+코드를 간결하게 유지하고 데이터 배열이나 객체를 깔끔하게 다루기 위해 ES6+ 문법을 활용했습니다.
+- 화살표 함수(`=>`)로 콜백과 이벤트 핸들러를 짧게 작성했고, 구조분해 할당으로 GitHub API 객체에서 `name`, `description`, `language`, `stargazers_count`, `html_url` 값을 꺼냈습니다.
+- `forEach`로 다중 요소에 이벤트나 클래스를 일괄 적용했고, `map`과 `join("")`으로 저장소 데이터를 카드 HTML 문자열로 변환해 렌더링했습니다(특정 조건으로 항목을 걸러 낼 때는 `filter`를 활용할 수 있습니다).
+
+</details>
+
+<details>
+<summary><strong>5. fetch와 async / await로 비동기 데이터를 가져오고, 로딩/성공/실패 상태를 UI로 어떻게 표현했는지 설명할 수 있다.</strong></summary>
+
+네트워크 요청은 지연이나 실패가 발생할 수 있으므로 `async`/`await`와 `try`/`catch`로 감싸고 4가지 화면 상태로 나눴습니다.
+- **로딩**: 요청 중 스피너와 `"프로젝트를 불러오는 중..."` 문구를 표시합니다.
+- **성공**: 정상 응답(`response.ok`)을 받으면 저장소 카드를 렌더링합니다.
+- **빈 상태**: 저장소 배열이 비어 있으면 안내 문구를 보여줍니다.
+- **실패**: 오류나 `403` 요청 한도 초과 시 에러 안내와 **다시 시도** 버튼을 제공합니다.
+
+</details>
+
+<details>
+<summary><strong>6. "하나의 기능"을 만들기 위해 이벤트 → 상태 변경 → DOM 업데이트가 어떻게 연결되는지 설명할 수 있다. (React의 상태-렌더링 흐름의 기초)</strong></summary>
+
+사용자 입력이 곧바로 화면을 뒤죽박죽 바꾸지 않도록 **이벤트 → 상태 변경 → DOM 업데이트** 순서로 흐름을 맞췄습니다.
+- 다크 모드 버튼을 누르면(`click` 이벤트) `currentTheme` 상태를 바꾸고 `localStorage`에 저장합니다(상태 변경).
+- 이어서 `<html data-theme>` 속성과 버튼 텍스트를 갱신해 화면에 반영합니다(DOM 업데이트).
+
+</details>
 
 ---
 
