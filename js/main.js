@@ -7,8 +7,6 @@ const scrollTopBtn = document.querySelector("#scroll-top");
 const themeToggle = document.querySelector("#theme-toggle");
 const revealTargets = document.querySelectorAll("main section");
 const typingTarget = document.querySelector("#typing-text");
-const skillTabButtons = document.querySelectorAll(".tab-btn");
-const skillItems = document.querySelectorAll(".skills-grid li");
 
 // 설정 기준값 상수
 const SCROLL_HEADER_THRESHOLD = 60;
@@ -38,69 +36,32 @@ if (themeToggle) {
   });
 }
 
-// 3. Hero 타자치는 타이핑 모션
-const typingPhrases = [
-  "디자인의 결을 살려\n움직이는 웹을 만듭니다.",
-  "시선의 흐름과 상태 변화를\n함께 설계합니다."
-];
+// 3. 한 문장 타이핑 후 파란 커서만 깜박이기
+const singleTypingText = "꾸준히 배우고 기록하는 성장 과정";
 
 if (typingTarget) {
-  let phraseIndex = 0;
   let charIndex = 0;
-  let isDeleting = false;
 
-  const runTypingMotion = () => {
-    const currentPhrase = typingPhrases[phraseIndex];
+  const typeOnce = () => {
+    charIndex += 1;
+    typingTarget.textContent = singleTypingText.slice(0, charIndex);
 
-    if (!isDeleting) {
-      charIndex += 1;
-      typingTarget.innerHTML = currentPhrase.slice(0, charIndex).replace("\n", "<br />");
-
-      if (charIndex === currentPhrase.length) {
-        isDeleting = true;
-        setTimeout(runTypingMotion, 1700);
-        return;
-      }
-      setTimeout(runTypingMotion, 75);
-    } else {
-      charIndex -= 1;
-      typingTarget.innerHTML = currentPhrase.slice(0, charIndex).replace("\n", "<br />");
-
-      if (charIndex === 0) {
-        isDeleting = false;
-        phraseIndex = (phraseIndex + 1) % typingPhrases.length;
-        setTimeout(runTypingMotion, 400);
-        return;
-      }
-      setTimeout(runTypingMotion, 35);
+    if (charIndex < singleTypingText.length) {
+      setTimeout(typeOnce, 75);
     }
   };
 
-  runTypingMotion();
+  typeOnce();
 }
 
-// 4. Skills 카테고리 탭 필터링
-skillTabButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    skillTabButtons.forEach((btn) => btn.classList.remove("active"));
-    button.classList.add("active");
-
-    const selectedFilter = button.dataset.filter;
-    skillItems.forEach((item) => {
-      const matches = selectedFilter === "all" || item.dataset.category === selectedFilter;
-      item.style.display = matches ? "" : "none";
-    });
-  });
-});
-
-// 5. 햄버거 메뉴 토글
+// 4. 햄버거 메뉴 토글
 if (menuToggle && navMenu) {
   menuToggle.addEventListener("click", () => {
     navMenu.classList.toggle("active");
   });
 }
 
-// 6. 부드러운 스크롤
+// 5. 부드러운 스크롤
 navLinks.forEach((link) => {
   link.addEventListener("click", (event) => {
     const targetId = link.getAttribute("href");
@@ -118,7 +79,7 @@ navLinks.forEach((link) => {
   });
 });
 
-// 7. 스크롤 이벤트 (헤더 스타일 & 스크롤 탑 버튼)
+// 6. 스크롤 이벤트 (헤더 스타일 & 스크롤 탑 버튼)
 const handleScroll = () => {
   const currentScrollY = window.scrollY;
 
@@ -140,7 +101,7 @@ if (scrollTopBtn) {
   });
 }
 
-// 8. 스크롤 애니메이션 (Intersection Observer)
+// 7. 스크롤 애니메이션 (Intersection Observer)
 revealTargets.forEach((section) => {
   section.classList.add("reveal");
 });
@@ -167,7 +128,7 @@ if ("IntersectionObserver" in window) {
   });
 }
 
-// 9. Contact 폼 유효성 검사
+// 8. Contact 폼 유효성 검사 (이름 / 이메일 / 내용 미입력 시 빨간 문구)
 const contactForm = document.querySelector("#contact-form");
 const nameInput = document.querySelector("#name");
 const emailInput = document.querySelector("#email");
@@ -192,7 +153,7 @@ const validateName = () => {
   if (!nameInput) return false;
   const value = nameInput.value.trim();
   if (!value) {
-    setFieldError(nameInput, nameError, "이름을 입력해 주세요.");
+    setFieldError(nameInput, nameError, "이름을 입력하세요.");
     return false;
   }
   setFieldError(nameInput, nameError, "");
@@ -203,11 +164,11 @@ const validateEmail = () => {
   if (!emailInput) return false;
   const value = emailInput.value.trim();
   if (!value) {
-    setFieldError(emailInput, emailError, "이메일을 입력해 주세요.");
+    setFieldError(emailInput, emailError, "이메일을 입력하세요.");
     return false;
   }
   if (!EMAIL_REGEX.test(value)) {
-    setFieldError(emailInput, emailError, "올바른 이메일 형식을 입력해 주세요. (예: name@example.com)");
+    setFieldError(emailInput, emailError, "올바른 이메일 형식을 입력하세요.");
     return false;
   }
   setFieldError(emailInput, emailError, "");
@@ -218,7 +179,7 @@ const validateMessage = () => {
   if (!messageInput) return false;
   const value = messageInput.value.trim();
   if (!value) {
-    setFieldError(messageInput, messageError, "메시지를 입력해 주세요.");
+    setFieldError(messageInput, messageError, "내용을 입력하세요.");
     return false;
   }
   setFieldError(messageInput, messageError, "");
@@ -265,12 +226,12 @@ if (contactForm) {
     setFieldError(messageInput, messageError, "");
 
     if (formSuccess) {
-      formSuccess.textContent = "문의가 정상적으로 접수되었습니다. 감사합니다!";
+      formSuccess.textContent = "메시지가 전송되었습니다. 감사합니다!";
     }
   });
 }
 
-// 10. GitHub API 연동 & 상태별 UI 렌더링
+// 9. GitHub API 연동 & 상태별 UI 렌더링
 const GITHUB_USERNAME = "thdus-cmyk";
 const projectStatus = document.querySelector("#project-status");
 const projectList = document.querySelector("#project-list");
@@ -328,10 +289,7 @@ const renderProjectCards = (repos) => {
 
     return `
       <article class="project-card">
-        <div>
-          <span class="skill-tag">${safeLanguage}</span>
-          <h3>${name}</h3>
-        </div>
+        <h3>${name}</h3>
         <p>${safeDescription}</p>
         <div class="project-meta">
           <span>언어: ${safeLanguage}</span>
