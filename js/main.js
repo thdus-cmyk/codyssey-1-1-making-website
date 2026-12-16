@@ -2,41 +2,108 @@
 const menuToggle = document.querySelector("#menu-toggle");
 const navMenu = document.querySelector("#nav-menu");
 const navLinks = document.querySelectorAll("#nav-menu a");
+const navMenuList = document.querySelector("#nav-menu");
 const header = document.querySelector("header");
 const scrollTopBtn = document.querySelector("#scroll-top");
 const themeToggle = document.querySelector("#theme-toggle");
 const revealTargets = document.querySelectorAll("main section");
 const typingTarget = document.querySelector("#typing-text");
 
-// 설정 기준값 상수
+const contactForm = document.querySelector("#contact-form");
+const nameInput = document.querySelector("#name");
+const emailInput = document.querySelector("#email");
+const messageInput = document.querySelector("#message");
+const nameError = document.querySelector("#name-error");
+const emailError = document.querySelector("#email-error");
+const messageError = document.querySelector("#message-error");
+const formSuccess = document.querySelector("#form-success");
+
+const projectStatus = document.querySelector("#project-status");
+const projectList = document.querySelector("#project-list");
+
+// 2. 설정 상수 및 중앙화 STATE 객체
+const GITHUB_USERNAME = "thdus-cmyk";
 const SCROLL_HEADER_THRESHOLD = 60;
 const SCROLL_TOP_THRESHOLD = 300;
 const OBSERVER_THRESHOLD = 0.2;
 const THEME_STORAGE_KEY = "portfolio-theme";
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// 2. 다크 모드 상태 & 렌더링
-let currentTheme = localStorage.getItem(THEME_STORAGE_KEY) || "light";
+const STATE = {
+  theme: localStorage.getItem(THEME_STORAGE_KEY) || "light",
+  menuOpen: false,
+  isScrolledHeader: false,
+  showScrollTop: false,
+  projects: {
+    status: "loading",
+    message: "프로젝트를 불러오는 중...",
+    items: [],
+  },
+  form: {
+    errors: {
+      name: "",
+      email: "",
+      message: "",
+    },
+    submitted: false,
+  },
+};
 
-const applyTheme = (theme) => {
-  currentTheme = theme;
-  document.documentElement.setAttribute("data-theme", theme);
-  localStorage.setItem(THEME_STORAGE_KEY, theme);
+// 3. 테마 상태 변경 & DOM 렌더링 분리
+const setThemeState = (nextTheme) => {
+  STATE.theme = nextTheme;
+  localStorage.setItem(THEME_STORAGE_KEY, STATE.theme);
+  renderTheme();
+};
 
+const renderTheme = () => {
+  document.documentElement.setAttribute("data-theme", STATE.theme);
   if (themeToggle) {
-    themeToggle.textContent = theme === "dark" ? "라이트 모드" : "다크 모드";
+    themeToggle.textContent = STATE.theme === "dark" ? "라이트 모드" : "다크 모드";
   }
 };
 
-applyTheme(currentTheme);
+// 4. 메뉴 상태 변경 & DOM 렌더링 분리
+const setMenuState = (nextOpen) => {
+  STATE.menuOpen = nextOpen;
+  renderMenu();
+};
 
-if (themeToggle) {
-  themeToggle.addEventListener("click", () => {
-    const nextTheme = currentTheme === "dark" ? "light" : "dark";
-    applyTheme(nextTheme);
-  });
-}
+const renderMenu = () => {
+  if (!navMenu) return;
+  navMenu.classList.toggle("active", STATE.menuOpen);
+};
 
-// 3. 한 문장 타이핑 후 파란 커서만 깜박이기
+// 5. 스크롤 상태 변경 & DOM 렌더링 분리
+const setScrollState = (scrollY) => {
+  const nextScrolled = scrollY >= SCROLL_HEADER_THRESHOLD;
+  const nextShowTop = scrollY >= SCROLL_TOP_THRESHOLD;
+
+  const headerChanged = STATE.isScrolledHeader !== nextScrolled;
+  const topBtnChanged = STATE.showScrollTop !== nextShowTop;
+
+  STATE.isScrolledHeader = nextScrolled;
+  STATE.showScrollTop = nextShowTop;
+
+  if (headerChanged) {
+    renderHeaderScroll();
+  }
+  if (topBtnChanged) {
+    renderScrollTop();
+  }
+};
+
+const renderHeaderScroll = () => {
+  if (!header) return;
+  header.classList.toggle("scrolled", STATE.isScrolledHeader);
+};
+
+const renderScrollTop = () => {
+  if (!scrollTopBtn) return;
+  scrollTopBtn.classList.toggle("visible", STATE.showScrollTop);
+};
+
+// 6. 한 문장 타이핑 후 파란 커서만 깜박이기
 const singleTypingText = "꾸준히 배우고 기록하는 성장 과정";
 
 if (typingTarget) {
@@ -54,17 +121,26 @@ if (typingTarget) {
   typeOnce();
 }
 
-// 4. 햄버거 메뉴 토글
-if (menuToggle && navMenu) {
-  menuToggle.addEventListener("click", () => {
-    navMenu.classList.toggle("active");
+// 7. 이벤트 연결 (인라인 핸들러 회피 & 이벤트 위임 적용)
+if (themeToggle) {
+  themeToggle.addEventListener("click", () => {
+    setThemeState(STATE.theme === "dark" ? "light" : "dark");
   });
 }
 
-// 5. 부드러운 스크롤
-navLinks.forEach((link) => {
-  link.addEventListener("click", (event) => {
-    const targetId = link.getAttribute("href");
+if (menuToggle) {
+  menuToggle.addEventListener("click", () => {
+    setMenuState(!STATE.menuOpen);
+  });
+}
+
+// 내비게이션 링크 클릭을 상위 메뉴 컨테이너에 위임해 링크가 늘어나도 한 곳에서 관리
+if (navMenuList) {
+  navMenuList.addEventListener("click", (event) => {
+    const clickedLink = event.target.closest("a");
+    if (!clickedLink) return;
+
+    const targetId = clickedLink.getAttribute("href");
     if (!targetId || !targetId.startsWith("#")) return;
 
     const targetElement = document.querySelector(targetId);
@@ -72,28 +148,13 @@ navLinks.forEach((link) => {
 
     event.preventDefault();
     targetElement.scrollIntoView({ behavior: "smooth" });
-
-    if (navMenu) {
-      navMenu.classList.remove("active");
-    }
+    setMenuState(false);
   });
+}
+
+window.addEventListener("scroll", () => {
+  setScrollState(window.scrollY);
 });
-
-// 6. 스크롤 이벤트 (헤더 스타일 & 스크롤 탑 버튼)
-const handleScroll = () => {
-  const currentScrollY = window.scrollY;
-
-  if (header) {
-    header.classList.toggle("scrolled", currentScrollY >= SCROLL_HEADER_THRESHOLD);
-  }
-
-  if (scrollTopBtn) {
-    scrollTopBtn.classList.toggle("visible", currentScrollY >= SCROLL_TOP_THRESHOLD);
-  }
-};
-
-window.addEventListener("scroll", handleScroll);
-handleScroll();
 
 if (scrollTopBtn) {
   scrollTopBtn.addEventListener("click", () => {
@@ -101,7 +162,7 @@ if (scrollTopBtn) {
   });
 }
 
-// 7. 스크롤 애니메이션 (Intersection Observer)
+// 8. 스크롤 애니메이션 (Intersection Observer)
 revealTargets.forEach((section) => {
   section.classList.add("reveal");
 });
@@ -128,118 +189,93 @@ if ("IntersectionObserver" in window) {
   });
 }
 
-// 8. Contact 폼 유효성 검사 (이름 / 이메일 / 내용 미입력 시 빨간 문구)
-const contactForm = document.querySelector("#contact-form");
-const nameInput = document.querySelector("#name");
-const emailInput = document.querySelector("#email");
-const messageInput = document.querySelector("#message");
-const nameError = document.querySelector("#name-error");
-const emailError = document.querySelector("#email-error");
-const messageError = document.querySelector("#message-error");
-const formSuccess = document.querySelector("#form-success");
+// 9. Contact 폼 상태 관리 & 렌더링
+const getFieldValidationMessage = (fieldName, rawValue) => {
+  const value = (rawValue || "").trim();
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const setFieldError = (inputEl, errorEl, message) => {
-  if (errorEl) {
-    errorEl.textContent = message;
+  if (fieldName === "name") {
+    return value ? "" : "이름을 입력하세요.";
   }
-  if (inputEl) {
-    inputEl.setAttribute("aria-invalid", message ? "true" : "false");
+  if (fieldName === "email") {
+    if (!value) return "이메일을 입력하세요.";
+    return EMAIL_REGEX.test(value) ? "" : "올바른 이메일 형식을 입력하세요.";
+  }
+  if (fieldName === "message") {
+    return value ? "" : "내용을 입력하세요.";
+  }
+  return "";
+};
+
+const renderFormState = () => {
+  const { errors, submitted } = STATE.form;
+
+  if (nameError) nameError.textContent = errors.name;
+  if (emailError) emailError.textContent = errors.email;
+  if (messageError) messageError.textContent = errors.message;
+
+  if (nameInput) nameInput.setAttribute("aria-invalid", errors.name ? "true" : "false");
+  if (emailInput) emailInput.setAttribute("aria-invalid", errors.email ? "true" : "false");
+  if (messageInput) messageInput.setAttribute("aria-invalid", errors.message ? "true" : "false");
+
+  if (formSuccess) {
+    formSuccess.textContent = submitted ? "메시지가 전송되었습니다. 감사합니다!" : "";
   }
 };
 
-const validateName = () => {
-  if (!nameInput) return false;
-  const value = nameInput.value.trim();
-  if (!value) {
-    setFieldError(nameInput, nameError, "이름을 입력하세요.");
-    return false;
-  }
-  setFieldError(nameInput, nameError, "");
-  return true;
-};
-
-const validateEmail = () => {
-  if (!emailInput) return false;
-  const value = emailInput.value.trim();
-  if (!value) {
-    setFieldError(emailInput, emailError, "이메일을 입력하세요.");
-    return false;
-  }
-  if (!EMAIL_REGEX.test(value)) {
-    setFieldError(emailInput, emailError, "올바른 이메일 형식을 입력하세요.");
-    return false;
-  }
-  setFieldError(emailInput, emailError, "");
-  return true;
-};
-
-const validateMessage = () => {
-  if (!messageInput) return false;
-  const value = messageInput.value.trim();
-  if (!value) {
-    setFieldError(messageInput, messageError, "내용을 입력하세요.");
-    return false;
-  }
-  setFieldError(messageInput, messageError, "");
-  return true;
+const validateFieldAndRender = (fieldName, inputEl) => {
+  if (!inputEl) return false;
+  const errorMsg = getFieldValidationMessage(fieldName, inputEl.value);
+  STATE.form.errors[fieldName] = errorMsg;
+  STATE.form.submitted = false;
+  renderFormState();
+  return !errorMsg;
 };
 
 if (nameInput) {
-  nameInput.addEventListener("input", () => {
-    validateName();
-    if (formSuccess) formSuccess.textContent = "";
-  });
+  nameInput.addEventListener("input", () => validateFieldAndRender("name", nameInput));
 }
-
 if (emailInput) {
-  emailInput.addEventListener("input", () => {
-    validateEmail();
-    if (formSuccess) formSuccess.textContent = "";
-  });
+  emailInput.addEventListener("input", () => validateFieldAndRender("email", emailInput));
 }
-
 if (messageInput) {
-  messageInput.addEventListener("input", () => {
-    validateMessage();
-    if (formSuccess) formSuccess.textContent = "";
-  });
+  messageInput.addEventListener("input", () => validateFieldAndRender("message", messageInput));
 }
 
 if (contactForm) {
   contactForm.addEventListener("submit", (event) => {
     event.preventDefault();
 
-    const isNameValid = validateName();
-    const isEmailValid = validateEmail();
-    const isMessageValid = validateMessage();
+    const isNameValid = validateFieldAndRender("name", nameInput);
+    const isEmailValid = validateFieldAndRender("email", emailInput);
+    const isMessageValid = validateFieldAndRender("message", messageInput);
 
     if (!isNameValid || !isEmailValid || !isMessageValid) {
-      if (formSuccess) formSuccess.textContent = "";
+      STATE.form.submitted = false;
+      renderFormState();
       return;
     }
 
     contactForm.reset();
-    setFieldError(nameInput, nameError, "");
-    setFieldError(emailInput, emailError, "");
-    setFieldError(messageInput, messageError, "");
-
-    if (formSuccess) {
-      formSuccess.textContent = "메시지가 전송되었습니다. 감사합니다!";
-    }
+    STATE.form.errors = { name: "", email: "", message: "" };
+    STATE.form.submitted = true;
+    renderFormState();
   });
 }
 
-// 9. GitHub API 연동 & 상태별 UI 렌더링
-const GITHUB_USERNAME = "thdus-cmyk";
-const projectStatus = document.querySelector("#project-status");
-const projectList = document.querySelector("#project-list");
+// 10. GitHub API 연동: filter -> map 렌더링 파이프라인 & STATE 반영
+const setProjectsState = ({ status, message = "", items = STATE.projects.items }) => {
+  STATE.projects.status = status;
+  STATE.projects.message = message;
+  STATE.projects.items = items;
+  renderProjects();
+};
 
-const renderStatusUI = (state, message = "") => {
+const renderProjects = () => {
   if (!projectStatus || !projectList) return;
 
-  if (state === "loading") {
+  const { status, message, items } = STATE.projects;
+
+  if (status === "loading") {
     projectList.innerHTML = "";
     projectStatus.innerHTML = `
       <div class="spinner" aria-hidden="true"></div>
@@ -248,7 +284,7 @@ const renderStatusUI = (state, message = "") => {
     return;
   }
 
-  if (state === "error") {
+  if (status === "error") {
     projectList.innerHTML = "";
     projectStatus.innerHTML = `
       <p>${message || "프로젝트를 불러올 수 없습니다"}</p>
@@ -263,19 +299,24 @@ const renderStatusUI = (state, message = "") => {
     return;
   }
 
-  if (state === "empty") {
+  if (status === "empty") {
     projectList.innerHTML = "";
     projectStatus.innerHTML = `<p>${message || "표시할 프로젝트가 없습니다"}</p>`;
     return;
   }
 
   projectStatus.innerHTML = "";
-};
 
-const renderProjectCards = (repos) => {
-  if (!projectList) return;
+  // 조건별 필터링(filter) 후 카드 마크업 변환(map)
+  const filteredRepos = items.filter((repo) => Boolean(repo && repo.name && !repo.fork));
 
-  const cardMarkupList = repos.map((repo) => {
+  if (filteredRepos.length === 0) {
+    projectList.innerHTML = "";
+    projectStatus.innerHTML = `<p>표시할 프로젝트가 없습니다</p>`;
+    return;
+  }
+
+  const cardMarkupList = filteredRepos.map((repo) => {
     const {
       name,
       description,
@@ -302,7 +343,7 @@ const renderProjectCards = (repos) => {
 
   projectList.innerHTML = cardMarkupList.join("");
 
-  const cards = document.querySelectorAll(".project-card");
+  const cards = projectList.querySelectorAll(".project-card");
   cards.forEach((card) => {
     card.classList.add("reveal", "is-visible");
   });
@@ -311,7 +352,7 @@ const renderProjectCards = (repos) => {
 const loadGitHubProjects = async () => {
   if (!projectStatus || !projectList) return;
 
-  renderStatusUI("loading", "프로젝트를 불러오는 중...");
+  setProjectsState({ status: "loading", message: "프로젝트를 불러오는 중...", items: [] });
 
   try {
     const endpoint = `https://api.github.com/users/${encodeURIComponent(GITHUB_USERNAME)}/repos?sort=updated&per_page=9`;
@@ -327,19 +368,23 @@ const loadGitHubProjects = async () => {
     const repos = await response.json();
 
     if (!Array.isArray(repos) || repos.length === 0) {
-      renderStatusUI("empty", "표시할 프로젝트가 없습니다");
+      setProjectsState({ status: "empty", message: "표시할 프로젝트가 없습니다", items: [] });
       return;
     }
 
-    renderStatusUI("success");
-    renderProjectCards(repos);
+    setProjectsState({ status: "success", message: "", items: repos });
   } catch (error) {
     const errorMessage =
       error instanceof Error && error.message
         ? error.message
         : "프로젝트를 불러올 수 없습니다";
-    renderStatusUI("error", errorMessage);
+    setProjectsState({ status: "error", message: errorMessage, items: [] });
   }
 };
 
+// 11. 초기 상태 렌더링 & 데이터 로드
+renderTheme();
+renderMenu();
+setScrollState(window.scrollY);
+renderFormState();
 loadGitHubProjects();
