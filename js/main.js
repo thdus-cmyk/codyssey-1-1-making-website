@@ -1,4 +1,4 @@
-// 1. DOM 요소 선택 (const / let만 사용)
+// 1. DOM 요소 선택
 const menuToggle = document.querySelector("#menu-toggle");
 const navMenu = document.querySelector("#nav-menu");
 const navLinks = document.querySelectorAll("#nav-menu a");
@@ -6,14 +6,17 @@ const header = document.querySelector("header");
 const scrollTopBtn = document.querySelector("#scroll-top");
 const themeToggle = document.querySelector("#theme-toggle");
 const revealTargets = document.querySelectorAll("main section");
+const typingTarget = document.querySelector("#typing-text");
+const skillTabButtons = document.querySelectorAll(".tab-btn");
+const skillItems = document.querySelectorAll(".skills-grid li");
 
-// 기준값 상수 (README에도 동일 값 기재 권장)
+// 설정 기준값 상수
 const SCROLL_HEADER_THRESHOLD = 60;
 const SCROLL_TOP_THRESHOLD = 300;
 const OBSERVER_THRESHOLD = 0.2;
 const THEME_STORAGE_KEY = "portfolio-theme";
 
-// 2. 상태 변수 & 렌더링 함수 (상태 → DOM 업데이트)
+// 2. 다크 모드 상태 & 렌더링
 let currentTheme = localStorage.getItem(THEME_STORAGE_KEY) || "light";
 
 const applyTheme = (theme) => {
@@ -26,10 +29,8 @@ const applyTheme = (theme) => {
   }
 };
 
-// 초기 저장된 테마 적용
 applyTheme(currentTheme);
 
-// 3. 다크 모드 토글 이벤트
 if (themeToggle) {
   themeToggle.addEventListener("click", () => {
     const nextTheme = currentTheme === "dark" ? "light" : "dark";
@@ -37,14 +38,69 @@ if (themeToggle) {
   });
 }
 
-// 4. 햄버거 메뉴 토글 이벤트
+// 3. Hero 타자치는 타이핑 모션
+const typingPhrases = [
+  "디자인의 결을 살려\n움직이는 웹을 만듭니다.",
+  "시선의 흐름과 상태 변화를\n함께 설계합니다."
+];
+
+if (typingTarget) {
+  let phraseIndex = 0;
+  let charIndex = 0;
+  let isDeleting = false;
+
+  const runTypingMotion = () => {
+    const currentPhrase = typingPhrases[phraseIndex];
+
+    if (!isDeleting) {
+      charIndex += 1;
+      typingTarget.innerHTML = currentPhrase.slice(0, charIndex).replace("\n", "<br />");
+
+      if (charIndex === currentPhrase.length) {
+        isDeleting = true;
+        setTimeout(runTypingMotion, 1700);
+        return;
+      }
+      setTimeout(runTypingMotion, 75);
+    } else {
+      charIndex -= 1;
+      typingTarget.innerHTML = currentPhrase.slice(0, charIndex).replace("\n", "<br />");
+
+      if (charIndex === 0) {
+        isDeleting = false;
+        phraseIndex = (phraseIndex + 1) % typingPhrases.length;
+        setTimeout(runTypingMotion, 400);
+        return;
+      }
+      setTimeout(runTypingMotion, 35);
+    }
+  };
+
+  runTypingMotion();
+}
+
+// 4. Skills 카테고리 탭 필터링
+skillTabButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    skillTabButtons.forEach((btn) => btn.classList.remove("active"));
+    button.classList.add("active");
+
+    const selectedFilter = button.dataset.filter;
+    skillItems.forEach((item) => {
+      const matches = selectedFilter === "all" || item.dataset.category === selectedFilter;
+      item.style.display = matches ? "" : "none";
+    });
+  });
+});
+
+// 5. 햄버거 메뉴 토글
 if (menuToggle && navMenu) {
   menuToggle.addEventListener("click", () => {
     navMenu.classList.toggle("active");
   });
 }
 
-// 5. 부드러운 스크롤 (네비게이션 링크 클릭)
+// 6. 부드러운 스크롤
 navLinks.forEach((link) => {
   link.addEventListener("click", (event) => {
     const targetId = link.getAttribute("href");
@@ -56,14 +112,13 @@ navLinks.forEach((link) => {
     event.preventDefault();
     targetElement.scrollIntoView({ behavior: "smooth" });
 
-    // 모바일에서 메뉴가 열려 있다면 닫기
     if (navMenu) {
       navMenu.classList.remove("active");
     }
   });
 });
 
-// 6. 스크롤 이벤트 (헤더 배경 변경 + 스크롤 탑 버튼 표시)
+// 7. 스크롤 이벤트 (헤더 스타일 & 스크롤 탑 버튼)
 const handleScroll = () => {
   const currentScrollY = window.scrollY;
 
@@ -79,14 +134,13 @@ const handleScroll = () => {
 window.addEventListener("scroll", handleScroll);
 handleScroll();
 
-// 스크롤 탑 버튼 클릭 시 맨 위로 이동
 if (scrollTopBtn) {
   scrollTopBtn.addEventListener("click", () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 }
 
-// 7. 스크롤 애니메이션 (Intersection Observer)
+// 8. 스크롤 애니메이션 (Intersection Observer)
 revealTargets.forEach((section) => {
   section.classList.add("reveal");
 });
@@ -112,7 +166,8 @@ if ("IntersectionObserver" in window) {
     section.classList.add("is-visible");
   });
 }
-// 8. Contact 폼 유효성 검사 (이벤트 → 유효성 상태 → DOM 업데이트)
+
+// 9. Contact 폼 유효성 검사
 const contactForm = document.querySelector("#contact-form");
 const nameInput = document.querySelector("#name");
 const emailInput = document.querySelector("#email");
@@ -214,7 +269,8 @@ if (contactForm) {
     }
   });
 }
-// 9. GitHub API 연동 & 상태별 UI 렌더링 (로딩 / 성공 / 에러 / 빈 상태)
+
+// 10. GitHub API 연동 & 상태별 UI 렌더링
 const GITHUB_USERNAME = "thdus-cmyk";
 const projectStatus = document.querySelector("#project-status");
 const projectList = document.querySelector("#project-list");
@@ -272,13 +328,16 @@ const renderProjectCards = (repos) => {
 
     return `
       <article class="project-card">
-        <h3>${name}</h3>
+        <div>
+          <span class="skill-tag">${safeLanguage}</span>
+          <h3>${name}</h3>
+        </div>
         <p>${safeDescription}</p>
         <div class="project-meta">
           <span>언어: ${safeLanguage}</span>
           <span>★ ${stars}</span>
         </div>
-        <a href="${url}" target="_blank" rel="noopener noreferrer">GitHub에서 보기</a>
+        <a href="${url}" target="_blank" rel="noopener noreferrer">GitHub에서 보기 →</a>
       </article>
     `;
   });
@@ -293,11 +352,6 @@ const renderProjectCards = (repos) => {
 
 const loadGitHubProjects = async () => {
   if (!projectStatus || !projectList) return;
-
-  if (!GITHUB_USERNAME || GITHUB_USERNAME === "YOUR_GITHUB_USERNAME") {
-    renderStatusUI("error", "프로젝트를 불러올 수 없습니다 (GitHub 아이디 설정 필요)");
-    return;
-  }
 
   renderStatusUI("loading", "프로젝트를 불러오는 중...");
 

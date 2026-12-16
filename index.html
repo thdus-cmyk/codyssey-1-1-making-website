@@ -1,91 +1,372 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>포트폴리오</title>
-  <link rel="stylesheet" href="css/style.css" />
-  <script src="js/main.js" defer></script>
+  <title>Portfolio Layout Preview — Design & Interactive Web</title>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-soft: #eef2f8;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg: #090e1a;
+      --surface: #111827;
+      --surface-soft: #182235;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Pretendard", "Noto Sans KR", -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+
+    /* 헤더: 메뉴 오른쪽 묶음 + 다크모드 맨 오른쪽 끝 */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      max-width: 1120px; margin: 0 auto; padding: 0.9rem 1.25rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo { font-weight: 800; font-size: 1.15rem; color: var(--accent); text-decoration: none; }
+    .nav-right { display: flex; align-items: center; gap: 1.5rem; margin-left: auto; }
+    .nav-links { display: flex; gap: 1.25rem; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+    .nav-links a:hover { color: var(--accent); }
+    #theme-btn {
+      padding: 0.45rem 0.85rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface-soft);
+      color: var(--text); font-weight: 600; cursor: pointer;
+    }
+
+    /* Hero: 2단 레이아웃 + 타이핑 모션 */
+    .hero {
+      padding: 3.5rem 0 2.5rem;
+      display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 2rem; align-items: center;
+    }
+    .badge {
+      display: inline-block; padding: 0.3rem 0.75rem; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); font-size: 0.82rem; font-weight: 700;
+      margin-bottom: 0.9rem;
+    }
+    .hero h1 { font-size: 2.25rem; line-height: 1.28; margin-bottom: 0.9rem; min-height: 5.8rem; }
+    .cursor {
+      display: inline-block; width: 2px; height: 1.05em; background: var(--accent);
+      margin-left: 3px; vertical-align: -0.1em; animation: blink 0.9s infinite;
+    }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    .hero p { color: var(--muted); margin-bottom: 1.5rem; }
+    .btn-row { display: flex; gap: 0.75rem; }
+    .btn-primary {
+      background: var(--accent); color: #fff; padding: 0.7rem 1.2rem;
+      border-radius: 10px; text-decoration: none; font-weight: 600; border: none; cursor: pointer;
+    }
+    .btn-secondary {
+      background: var(--surface); color: var(--text); padding: 0.7rem 1.2rem;
+      border-radius: 10px; text-decoration: none; font-weight: 600; border: 1px solid var(--border);
+    }
+
+    .showcase-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 1.4rem; box-shadow: var(--shadow);
+    }
+    .showcase-top { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 1rem; }
+    .swatch-row { display: flex; gap: 0.5rem; margin: 0.9rem 0 1.1rem; }
+    .swatch { height: 28px; flex: 1; border-radius: 8px; border: 1px solid var(--border); }
+    .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .mini-box { background: var(--surface-soft); padding: 0.8rem; border-radius: 10px; font-size: 0.85rem; }
+
+    /* 공통 섹션 */
+    section { padding: 3rem 0; border-top: 1px solid var(--border); }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+    .sec-head h2 { font-size: 1.5rem; }
+    .sec-sub { color: var(--muted); font-size: 0.92rem; }
+
+    /* About */
+    .about-grid { display: grid; grid-template-columns: 220px 1fr; gap: 2rem; align-items: start; }
+    .avatar-box { text-align: center; }
+    .avatar-circle {
+      width: 140px; height: 140px; border-radius: 50%; margin: 0 auto 0.6rem;
+      background: var(--surface-soft); border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--muted);
+    }
+    .strengths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.25rem; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 1.15rem; box-shadow: var(--shadow);
+    }
+    .card h3 { font-size: 1rem; margin-bottom: 0.4rem; }
+    .card p { color: var(--muted); font-size: 0.88rem; }
+
+    /* Skills 필터 탭 + 카드 */
+    .tabs { display: flex; gap: 0.5rem; }
+    .tab-btn {
+      padding: 0.4rem 0.9rem; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+    .tag {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--accent);
+      background: var(--accent-soft); padding: 0.2rem 0.55rem; border-radius: 6px; margin-bottom: 0.5rem;
+    }
+
+    /* Contact */
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; }
+    .field { margin-bottom: 0.9rem; }
+    .field label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 0.3rem; }
+    .field input, .field textarea {
+      width: 100%; padding: 0.65rem 0.8rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 1.5rem 0 2.5rem;
+      color: var(--muted); font-size: 0.88rem;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+    }
+
+    @media (max-width: 860px) {
+      .hero, .about-grid, .contact-grid, .strengths { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
 </head>
 <body>
-  <header id="top">
-    <nav aria-label="주요 내비게이션">
-      <a href="#hero">Portfolio</a>
-      <button type="button" id="menu-toggle" aria-label="메뉴 열기">메뉴</button>
-      <button type="button" id="theme-toggle" aria-label="다크 모드 전환">다크 모드</button>
-      <ul id="nav-menu">
-        <li><a href="#about">About</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </nav>
+  <header>
+    <div class="nav-wrap">
+      <a href="#" class="logo">Portfolio.</a>
+      <div class="nav-right">
+        <ul class="nav-links">
+          <li><a href="#about">About</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+        <button type="button" id="theme-btn">다크 모드</button>
+      </div>
+    </div>
   </header>
 
-  <main>
-    <section id="hero">
-      <h1>안녕하세요, 웹을 만들어가는 개발자입니다.</h1>
-      <p>이벤트와 상태 변화로 움직이는 반응형 웹을 구현합니다.</p>
-      <a href="#projects">프로젝트 보기</a>
-      <a href="#contact">문의하기</a>
+  <main class="container">
+    <section class="hero" style="border-top: none;">
+      <div>
+        <span class="badge">Visual &amp; Interactive Web</span>
+        <h1><span id="typing-text"></span><span class="cursor"></span></h1>
+        <p>
+          화면의 호흡과 여백, 색 대비 같은 시각적 완성도와 사용자 행동에 따른 상태 변화를 함께 고민합니다.
+          디자인 의도가 코드 위에서도 흐트러지지 않도록 차근차근 구현합니다.
+        </p>
+        <div class="btn-row">
+          <a href="#projects" class="btn-primary">프로젝트 보기</a>
+          <a href="#contact" class="btn-secondary">문의하기</a>
+        </div>
+      </div>
+
+      <aside class="showcase-card">
+        <div class="showcase-top">
+          <span>DESIGN &amp; UI RHYTHM</span>
+          <span>PREVIEW</span>
+        </div>
+        <strong>시각적 위계와 상태 피드백의 조화</strong>
+        <div class="swatch-row">
+          <div class="swatch" style="background:#2563eb;"></div>
+          <div class="swatch" style="background:#0f172a;"></div>
+          <div class="swatch" style="background:#60a5fa;"></div>
+          <div class="swatch" style="background:#e2e8f0;"></div>
+        </div>
+        <div class="mini-grid">
+          <div class="mini-box"><strong>Layout</strong><br /><span style="color:var(--muted)">Grid · Flexbox 비율</span></div>
+          <div class="mini-box"><strong>Motion</strong><br /><span style="color:var(--muted)">상태 기반 인터랙션</span></div>
+        </div>
+      </aside>
     </section>
 
     <section id="about">
-      <h2>About</h2>
-      <img src="images/profile.png" alt="포트폴리오 작성자 프로필 사진" />
-      <p>기초부터 차근차근 웹 구조와 인터랙션을 설계하고 구현하고 있습니다.</p>
+      <div class="sec-head">
+        <h2>About</h2>
+        <span class="sec-sub">디자인 감각과 웹 구현을 잇는 작업 방식</span>
+      </div>
+      <div class="about-grid">
+        <div class="avatar-box">
+          <div class="avatar-circle">IMG</div>
+          <span class="sec-sub">Design × Frontend</span>
+        </div>
+        <div>
+          <p style="color:var(--muted)">
+            정보를 보기 좋게 정돈하는 시각 디자인의 시선과, 사용자가 직접 눌러보고 반응하는 웹 프론트엔드의 구조를 함께 다룹니다.
+            화려함보다 읽힘과 흐름을 우선하며, 작은 디테일에서도 일관된 인상을 남기는 화면을 지향합니다.
+          </p>
+          <div class="strengths">
+            <div class="card">
+              <h3>시각적 균형</h3>
+              <p>여백, 정렬, 대비를 조절해 시선이 자연스럽게 흐르도록 설계합니다.</p>
+            </div>
+            <div class="card">
+              <h3>명확한 상태</h3>
+              <p>로딩·에러·활성화 상태를 구분해 사용자가 혼란스럽지 않게 안내합니다.</p>
+            </div>
+            <div class="card">
+              <h3>반응형 구조</h3>
+              <p>모바일과 데스크톱 어디서든 제자리를 지키는 유연한 레이아웃을 만듭니다.</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section id="skills">
-      <h2>Skills</h2>
-      <ul>
-        <li>HTML5 / 시맨틱 마크업</li>
-        <li>CSS3 / Flexbox / Grid / 반응형</li>
-        <li>JavaScript (ES6+) / DOM / Fetch API</li>
-        <li>Git / GitHub</li>
-      </ul>
+      <div class="sec-head">
+        <h2>Skills</h2>
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-filter="all">전체</button>
+          <button type="button" class="tab-btn" data-filter="design">디자인</button>
+          <button type="button" class="tab-btn" data-filter="web">웹 개발</button>
+        </div>
+      </div>
+      <div class="cards-grid" id="skill-cards">
+        <article class="card" data-cat="design">
+          <span class="tag">Visual Design</span>
+          <h3>레이아웃 &amp; 타이포그래피</h3>
+          <p>그리드 비율과 폰트 위계로 정보 밀도와 가독성의 균형을 맞춥니다.</p>
+        </article>
+        <article class="card" data-cat="design">
+          <span class="tag">UI / Brand</span>
+          <h3>컬러 시스템 &amp; 컴포넌트 톤</h3>
+          <p>라이트·다크 모드에서도 일관된 톤과 포인트를 유지하는 스타일을 구성합니다.</p>
+        </article>
+        <article class="card" data-cat="web">
+          <span class="tag">Frontend</span>
+          <h3>HTML5 · CSS3 · JavaScript</h3>
+          <p>시맨틱 마크업, Flexbox/Grid, 이벤트 기반 DOM 제어와 비동기 API를 다룹니다.</p>
+        </article>
+      </div>
     </section>
 
     <section id="projects">
-      <h2>Projects</h2>
-      <div id="project-status" role="status" aria-live="polite"></div>
-      <div id="project-list"></div>
+      <div class="sec-head">
+        <h2>Projects</h2>
+        <span class="sec-sub">GitHub 저장소 연동 영역 프리뷰</span>
+      </div>
+      <div class="cards-grid">
+        <article class="card">
+          <span class="tag">Portfolio</span>
+          <h3>반응형 포트폴리오 웹사이트</h3>
+          <p>순수 HTML·CSS·JS로 구현한 반응형 포트폴리오와 다크 모드·폼 검증·API 연동.</p>
+        </article>
+        <article class="card">
+          <span class="tag">Interactive</span>
+          <h3>상태 기반 UI &amp; 컴포넌트 실험</h3>
+          <p>사용자 입력과 상태 변화에 따라 반응하는 인터페이스 구조와 시각 피드백 연구.</p>
+        </article>
+      </div>
     </section>
 
     <section id="contact">
-      <h2>Contact</h2>
-      <form id="contact-form" novalidate>
+      <div class="sec-head">
+        <h2>Contact</h2>
+        <span class="sec-sub">협업, 프로젝트 및 디자인·웹 작업 문의</span>
+      </div>
+      <div class="contact-grid">
         <div>
-          <label for="name">이름</label>
-          <input type="text" id="name" name="name" />
-          <p id="name-error" role="alert"></p>
+          <p style="color:var(--muted)">
+            함께 만들어 보고 싶은 아이디어나 피드백이 있다면 편하게 메시지를 남겨 주세요.
+            작은 작업부터 차근차근 이야기 나누는 것을 좋아합니다.
+          </p>
         </div>
-
-        <div>
-          <label for="email">이메일</label>
-          <input type="email" id="email" name="email" />
-          <p id="email-error" role="alert"></p>
-        </div>
-
-        <div>
-          <label for="message">메시지</label>
-          <textarea id="message" name="message" rows="4"></textarea>
-          <p id="message-error" role="alert"></p>
-        </div>
-
-        <button type="submit">보내기</button>
-        <p id="form-success" role="status"></p>
-      </form>
+        <form class="card" onsubmit="event.preventDefault(); alert('미리보기 폼입니다.');">
+          <div class="field"><label>이름</label><input type="text" placeholder="이름을 입력하세요" /></div>
+          <div class="field"><label>이메일</label><input type="email" placeholder="name@example.com" /></div>
+          <div class="field"><label>메시지</label><textarea rows="3" placeholder="전하고 싶은 내용을 적어 주세요"></textarea></div>
+          <button type="submit" class="btn-primary">메시지 보내기</button>
+        </form>
+      </div>
     </section>
   </main>
 
-  <footer>
-    <p>&copy; 2026 Portfolio. All rights reserved.</p>
-    <ul>
-      <li><a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-      <li><a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-    </ul>
-    <button type="button" id="scroll-top" aria-label="맨 위로 이동">TOP</button>
+  <footer class="container">
+    <span>© 2026 Portfolio. Designed &amp; Built with care.</span>
+    <span>Right-aligned Dark Mode · Typing Motion Layout Preview</span>
   </footer>
+
+  <script>
+    // 다크 모드 토글
+    const themeBtn = document.querySelector("#theme-btn");
+    themeBtn.addEventListener("click", () => {
+      const html = document.documentElement;
+      const isDark = html.getAttribute("data-theme") === "dark";
+      html.setAttribute("data-theme", isDark ? "light" : "dark");
+      themeBtn.textContent = isDark ? "다크 모드" : "라이트 모드";
+    });
+
+    // 타자치는 듯한 타이핑 모션
+    const phrases = [
+      "디자인의 결을 살려\n움직이는 웹을 만듭니다.",
+      "시선의 흐름과 상태 변화를\n함께 설계합니다."
+    ];
+    const typingEl = document.querySelector("#typing-text");
+    let pIdx = 0, cIdx = 0, deleting = false;
+
+    function typeLoop() {
+      const current = phrases[pIdx];
+      if (!deleting) {
+        cIdx++;
+        typingEl.innerHTML = current.slice(0, cIdx).replace("\n", "<br />");
+        if (cIdx === current.length) {
+          deleting = true;
+          setTimeout(typeLoop, 1600);
+          return;
+        }
+        setTimeout(typeLoop, 75);
+      } else {
+        cIdx--;
+        typingEl.innerHTML = current.slice(0, cIdx).replace("\n", "<br />");
+        if (cIdx === 0) {
+          deleting = false;
+          pIdx = (pIdx + 1) % phrases.length;
+          setTimeout(typeLoop, 400);
+          return;
+        }
+        setTimeout(typeLoop, 35);
+      }
+    }
+    typeLoop();
+
+    // 스킬 탭 필터링
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const skillCards = document.querySelectorAll("#skill-cards .card");
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tabBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const filter = btn.dataset.filter;
+        skillCards.forEach((card) => {
+          card.style.display = (filter === "all" || card.dataset.cat === filter) ? "" : "none";
+        });
+      });
+    });
+  </script>
 </body>
 </html>
