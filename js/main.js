@@ -72,7 +72,20 @@ const setMenuState = (nextOpen) => {
 const renderMenu = () => {
   if (!navMenu) return;
   navMenu.classList.toggle("active", STATE.menuOpen);
+
+  if (menuToggle) {
+    menuToggle.classList.toggle("open", STATE.menuOpen);
+    menuToggle.setAttribute("aria-expanded", String(STATE.menuOpen));
+    menuToggle.setAttribute("aria-label", STATE.menuOpen ? "메뉴 닫기" : "메뉴 열기");
+  }
 };
+```[cite: 4]
+
+### 바뀐 내용 (딱 5줄 추가)
+* `menuToggle.classList.toggle("open", STATE.menuOpen);` → 메뉴가 열리면 버튼에 `open` 클래스를 붙여 CSS에서 `X` 모양으로 바뀌게 합니다.
+* `aria-expanded` / `aria-label` → 스크린 리더 등 접근성용으로 열림/닫힘 상태를 업데이트합니다.
+
+저장(`Ctrl+S`)하고 브라우저에서 `Ctrl+Shift+R`로 새로고침하시면 모바일 화면에서 햄버거바 클릭 시 `X`로 바뀌면서 메뉴가 열리고 닫힙니다!
 
 // 5. 스크롤 상태 변경 & DOM 렌더링 분리
 const setScrollState = (scrollY) => {

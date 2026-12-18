@@ -119,7 +119,6 @@ nav {
   margin-left: auto;
 }
 
-#menu-toggle,
 #theme-toggle {
   padding: 0.45rem 0.85rem;
   border-radius: var(--radius-sm);
@@ -132,10 +131,52 @@ nav {
   transition: background-color var(--transition-base), transform var(--transition-base), border-color var(--transition-base);
 }
 
-#menu-toggle:hover,
 #theme-toggle:hover {
   border-color: var(--accent-color);
   transform: translateY(-1px);
+}
+
+/* 햄버거 버튼 (선 3개 + 열렸을 때 X 변환) */
+#menu-toggle {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 38px;
+  height: 36px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background-color: var(--surface-soft);
+  cursor: pointer;
+  transition: background-color var(--transition-base), transform var(--transition-base), border-color var(--transition-base);
+}
+
+#menu-toggle:hover {
+  border-color: var(--accent-color);
+  transform: translateY(-1px);
+}
+
+#menu-toggle .bar {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background-color: var(--text-color);
+  border-radius: 2px;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+#menu-toggle.open .bar:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+#menu-toggle.open .bar:nth-child(2) {
+  opacity: 0;
+}
+
+#menu-toggle.open .bar:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
 }
 
 #nav-menu {
@@ -617,3 +658,4 @@ footer a:hover {
     font-size: 3.1rem;
   }
 }
+```[cite: 3]
